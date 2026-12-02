@@ -1,0 +1,10 @@
+# Lembar akrilik 2 mm 2000 x 1000 mm yang dipakai Angsana Akrilik
+nama: Akrilik 2 mm 2x1 m
+panjang_lembar_mm: 2000
+lebar_lembar_mm: 1000
+tebal_mm: 2
+massa_jenis_g_cm3: 1.19
+harga_per_lembar_rp: 500000   # SEMENTARA, tanyakan harga beli UMK
+faktor_emisi_kgco2e_per_kg: 4.77   # cast; ganti 4.38 bila lembar extruded
+margin_tepi_mm: 10
+sisa_minimum_terpakai_mm: 0     # SEMENTARA: isi panjang sisa terkecil yang masih disimpan UMKM; sisa lebih pendek dihitung limbah

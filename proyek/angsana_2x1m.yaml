@@ -1,0 +1,27 @@
+# Satu pesanan campuran di Angsana Akrilik pada lembar 2 x 1 m
+# Ganti berkas contoh dengan desain asli dari UMKM dan jumlah sesuai pesanan.
+nama: Angsana pesanan campuran
+profil:
+  mesin: ../profil/mesin_angsana.yaml
+  material: ../profil/material_akrilik_2mm_2x1m.yaml
+  ekonomi: ../profil/ekonomi.yaml
+komponen:
+  - berkas: ../contoh/ukuran_asli/gantungan_kunci.svg
+    jumlah: 60
+  - berkas: ../contoh/ukuran_asli/medali.svg
+    jumlah: 30
+  - berkas: ../contoh/ukuran_asli/papan_nomor_rumah.svg
+    jumlah: 10
+  - berkas: ../contoh/ukuran_asli/plakat.svg
+    jumlah: 4
+nesting:
+  spasi_mm: 3
+  rotasi: [0, 90, 180, 270]
+  populasi: 12
+  generasi: 10
+  mutasi: 0.15
+  seed: 1
+  batas_waktu_s: 900
+  inti_prosesor: 0
+  jumlah_alternatif: 10
+keluaran: ../hasil/angsana_2x1m

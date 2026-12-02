@@ -1,0 +1,28 @@
+# Validasi awal di Lab MIS: produk skala 1:2 pada lembar A4
+nama: Uji A4 Lab MIS
+profil:
+  mesin: ../profil/mesin_epilog_lab_mis.yaml
+  material: ../profil/material_akrilik_2mm_a4.yaml
+  ekonomi: ../profil/ekonomi.yaml
+komponen:
+  - berkas: ../contoh/ukuran_a4/gantungan_kunci.svg
+    jumlah: 6
+  - berkas: ../contoh/ukuran_a4/medali.svg
+    jumlah: 4
+  - berkas: ../contoh/ukuran_a4/papan_nomor_rumah.svg
+    jumlah: 1
+nesting:
+  spasi_mm: 2
+  rotasi: [0, 90, 180, 270]
+  populasi: 12
+  generasi: 15
+  mutasi: 0.15
+  seed: 1
+  batas_waktu_s: 300
+  inti_prosesor: 0          # 0 = pakai semua inti prosesor
+  jumlah_alternatif: 10
+# Pembanding opsional: tata letak buatan operator atau hasil DeepNest (SVG/DXF)
+# baseline:
+#   - nama: Operator
+#     berkas: ../baseline/operator_a4.svg
+keluaran: ../hasil/uji_a4_lab_mis

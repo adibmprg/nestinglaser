@@ -1,0 +1,18 @@
+# Mesin laser CO2 di Angsana Akrilik, Jl. Perintis Kemerdekaan 7, Makassar
+#
+# !!! SELURUH NILAI SEMENTARA. Lengkapi merek, tipe, daya tabung, dan ukuran
+# bed saat kunjungan, lalu ganti angka berikut dengan hasil karakterisasi.
+# Bila bed lebih kecil dari lembar 2000 x 1000 mm, lembar dipotong dulu:
+# ubah ukuran pada profil material agar sama dengan potongan yang benar-benar
+# dimasukkan ke mesin.
+nama: Laser CO2 Angsana Akrilik (belum dikarakterisasi)
+p_idle_w: 150
+p_cut_w: 1200
+p_travel_w: 300
+p_aux_w: 800          # exhaust + chiller + pompa udara
+v_cut_mm_s: 25
+v_travel_mm_s: 400
+t_pierce_s: 0.3
+t_overhead_s: 30
+titik_asal_x_mm: 0
+titik_asal_y_mm: 0

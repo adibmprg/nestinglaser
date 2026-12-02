@@ -1,0 +1,20 @@
+# Mesin laser Epilog, Lab Maker Innovation Space (MIS) Teknik Unhas
+# Bed kerja 610 x 305 mm. Dipakai untuk validasi awal dengan lembar A4.
+#
+# !!! SEMUA ANGKA DI BAWAH MASIH NILAI SEMENTARA (perkiraan) !!!
+# Ganti dengan hasil karakterisasi:
+#   - daya (W): baca layar wattmeter Tacklife pada tiap mode, rekam video,
+#     ambil rata-rata beberapa detik yang stabil
+#   - v_cut, v_travel, t_pierce, t_overhead: jalankan job uji, lalu
+#     python -m sanof kalibrasi data_uji_waktu.csv
+nama: Epilog Lab MIS Teknik Unhas
+p_idle_w: 80          # mesin menyala, siaga, laser mati
+p_cut_w: 450          # total daya mesin saat memotong akrilik 2 mm
+p_travel_w: 150       # saat kepala berpindah tanpa laser
+p_aux_w: 0            # exhaust/kompresor bila dicolok ke wattmeter terpisah; 0 bila sudah termasuk di atas
+v_cut_mm_s: 20        # kecepatan potong efektif (termasuk akselerasi)
+v_travel_mm_s: 300    # kecepatan perpindahan efektif
+t_pierce_s: 0.3       # waktu per titik tembus (pierce)
+t_overhead_s: 15      # homing, mulai, selesai per lembar
+titik_asal_x_mm: 0
+titik_asal_y_mm: 0

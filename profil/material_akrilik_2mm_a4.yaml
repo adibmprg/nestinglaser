@@ -1,0 +1,10 @@
+# Lembar akrilik 2 mm ukuran A4, untuk validasi awal di Lab MIS
+nama: Akrilik 2 mm A4
+panjang_lembar_mm: 297     # sumbu x (arah pemadatan)
+lebar_lembar_mm: 210
+tebal_mm: 2
+massa_jenis_g_cm3: 1.19    # PMMA
+harga_per_lembar_rp: 15000 # SEMENTARA, isi harga beli sebenarnya
+faktor_emisi_kgco2e_per_kg: 4.77   # PMMA cast; extruded 4.38
+margin_tepi_mm: 5
+sisa_minimum_terpakai_mm: 0     # SEMENTARA: isi panjang sisa terkecil yang masih disimpan UMKM; sisa lebih pendek dihitung limbah

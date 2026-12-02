@@ -1,0 +1,4 @@
+# Parameter ekonomi dan emisi listrik
+tarif_listrik_rp_per_kwh: 1444.70   # PLN, cek golongan tarif UMKM/kampus saat penelitian
+biaya_mesin_operator_rp_per_jam: 32500  # SEMENTARA: upah operator (UMK Makassar / 173 jam) + penyusutan mesin
+faktor_emisi_listrik_kgco2_per_kwh: 0.87  # grid Sulselbar (sementara), ganti dengan nilai resmi terbaru
