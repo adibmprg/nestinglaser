@@ -24,6 +24,7 @@ class MaterialProfile:
     faktor_emisi_kgco2e_per_kg: float = 4.77
     margin_tepi_mm: float = 5.0
     sisa_minimum_terpakai_mm: float = 0.0  # panjang sisa minimum yang masih disimpan UMKM
+    metrik_area: str = "kotak"  # kotak pembatas (sisa ujung dan samping disimpan) atau lebar_penuh
 
 
 @dataclass
@@ -74,6 +75,7 @@ class Indicators:
     a_part_mm2: float
     a_used_mm2: float
     utilisasi_pct: float  # C1 (maks)
+    utilisasi_lebar_penuh_pct: float
     limbah_mm2: float
     massa_limbah_kg: float
     l_cut_mm: float
@@ -123,7 +125,8 @@ def evaluate(layout: Layout, plan: CutPlan, mat: MaterialProfile,
 
     return Indicators(
         label=layout.label, n_lembar=layout.n_sheets, a_part_mm2=a_part, a_used_mm2=a_used,
-        utilisasi_pct=100 * mu, limbah_mm2=waste, massa_limbah_kg=m_w,
+        utilisasi_pct=100 * mu, utilisasi_lebar_penuh_pct=100 * a_part / layout.full_width_area if layout.full_width_area else 0.0,
+        limbah_mm2=waste, massa_limbah_kg=m_w,
         l_cut_mm=plan.cut_length, l_travel_mm=plan.travel_length, n_pierce=plan.n_pierce,
         t_cut_s=t_cut, t_travel_s=t_trav, t_pierce_s=t_pierce, t_total_s=t_total,
         energi_kwh=e, biaya_material_rp=c_mat, biaya_energi_rp=c_e, biaya_waktu_rp=c_t,
