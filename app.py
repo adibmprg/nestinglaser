@@ -29,6 +29,8 @@ MODE = {
     "Standar": (12, 10, 120),
     "Teliti": (20, 30, 600),
 }
+# Preset sparrow: (jumlah run/alternatif, detik per run)
+SPARROW = {"Cepat": (3, 10), "Standar": (4, 30), "Teliti": (6, 90)}
 MODE_INFO = {
     "Cepat": "hasil dalam hitungan detik untuk A4; ±1 menit untuk lembar besar",
     "Standar": "keseimbangan waktu dan kualitas (disarankan)",
@@ -72,15 +74,22 @@ with st.sidebar:
     ekonomi = profile_editor("Ekonomi", EconomicProfile, "ekonomi")
 
     st.header("Nesting")
+    metode = st.selectbox("Metode nesting", ["Sparrow (state of the art)", "BLF + algoritma genetika"],
+                          help="Sparrow: Gardeyn, Vanden Berghe & Wauters (2025). BLF + GA: metode dasar SANOF.")
     mode = st.segmented_control("Mode", list(MODE), default="Standar", key="mode") or "Standar"
     st.caption(MODE_INFO[mode])
     pop0, gen0, lim0 = MODE[mode]
     ns = dict(DEFAULT_NESTING)
+    ns["metode"] = "sparrow" if metode.startswith("Sparrow") else "blf_ga"
+    ns["sparrow_jalan"], ns["sparrow_waktu_s"] = SPARROW[mode]
     ns["spasi_mm"] = st.number_input("Jarak antarkomponen (mm)", 0.0, 20.0, 2.0, 0.5,
                                      help="Masukkan lebar kerf + toleransi.")
     rot = st.selectbox("Rotasi yang diizinkan", ["0/90/180/270", "0/180", "tanpa rotasi"])
     ns["rotasi"] = {"0/90/180/270": [0, 90, 180, 270], "0/180": [0, 180], "tanpa rotasi": [0]}[rot]
     with st.expander("Pengaturan lanjutan"):
+        if ns["metode"] == "sparrow":
+            ns["sparrow_jalan"] = st.number_input("Jumlah run sparrow (alternatif)", 1, 20, ns["sparrow_jalan"], key=f"spr_{mode}")
+            ns["sparrow_waktu_s"] = st.number_input("Detik per run sparrow", 2, 600, ns["sparrow_waktu_s"], key=f"spt_{mode}")
         ns["populasi"] = st.number_input("Populasi GA", 4, 60, pop0, key=f"pop_{mode}")
         ns["generasi"] = st.number_input("Generasi GA", 1, 200, gen0, key=f"gen_{mode}")
         ns["batas_waktu_s"] = st.number_input("Batas waktu nesting (detik)", 10, 7200, lim0, key=f"lim_{mode}")
@@ -142,8 +151,13 @@ with tab_run:
 
     qty = [int(q) if pd.notna(q) else 0 for q in tab["jumlah"]]
     n_parts = sum(qty)
+    if ns["metode"] == "sparrow" and n_parts <= 30:
+        ns["sparrow_waktu_s"] = min(ns["sparrow_waktu_s"], 5)  # pesanan kecil cepat konvergen
     if files:
-        est = "beberapa detik" if n_parts <= 30 else f"hingga ±{ns['batas_waktu_s'] + 0.4 * n_parts:.0f} detik"
+        if ns["metode"] == "sparrow":
+            est = f"±{ns['sparrow_jalan'] * ns['sparrow_waktu_s'] + 0.3 * n_parts:.0f} detik"
+        else:
+            est = "beberapa detik" if n_parts <= 30 else f"hingga ±{ns['batas_waktu_s'] + 0.4 * n_parts:.0f} detik"
         st.caption(f"{n_parts} komponen pada lembar {material['panjang_lembar_mm']:.0f} × "
                    f"{material['lebar_lembar_mm']:.0f} mm · mode {mode} · perkiraan waktu {est}")
         if n_parts > 60 and mode != "Cepat":
@@ -191,7 +205,8 @@ with tab_run:
                     logbox.code("\n".join(lines), language=None)
 
                 def prog(g, n):
-                    bar.progress(min(g / n, 1.0), f"Nesting: generasi {g}/{n} · {time.perf_counter() - t0:.0f} detik")
+                    unit = "run" if ns["metode"] == "sparrow" else "generasi"
+                    bar.progress(min(g / n, 1.0), f"Nesting: {unit} {g}/{n} · {time.perf_counter() - t0:.0f} detik")
 
                 try:
                     res = run(cfg, log=log, progress=prog)
@@ -224,10 +239,11 @@ with tab_run:
             st.info("Pengaturan sudah berubah sejak hasil ini dibuat. Klik **Jalankan SANOF** untuk memperbarui.")
         c = st.columns(5)
         c[0].metric("Layout terpilih (S1)", best)
-        c[1].metric("Utilisasi", f"{r['utilisasi_pct']:.1f} %")
+        c[1].metric("Utilisasi", f"{r['utilisasi_pct']:.1f} %",
+                    help=f"Kotak pembatas. Lebar penuh: {r.get('utilisasi_lebar_penuh_pct', float('nan')):.1f} %")
         c[2].metric("Energi", f"{r['energi_kwh'] * 1000:.1f} Wh")
         c[3].metric("Biaya", f"Rp {r['biaya_total_rp']:,.0f}".replace(",", "."))
-        c[4].metric("Emisi", f"{r['emisi_total_kgco2e']:.3f} kg CO₂e")
+        c[4].metric("Emisi (kg CO₂e)", f"{r['emisi_total_kgco2e']:.3f}")
         st.write("Terpilih per skenario: " + "; ".join(f"**{k}**: {v}" for k, v in s["terpilih"].items()))
         d1, d2, _ = st.columns([2, 2, 3])
         d1.download_button("Unduh semua hasil (ZIP)", res["zip"], "hasil_sanof.zip", "application/zip",
