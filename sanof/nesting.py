@@ -57,10 +57,34 @@ class Layout:
         return max(p.polygon.bounds[2] for p in last) + self.sheet.margin
 
     @property
+    def used_height(self) -> float:
+        """H_used: posisi y terjauh komponen pada lembar terakhir (mm)."""
+        last = [p for p in self.placements if p.sheet == self.n_sheets - 1]
+        if not last:
+            return 0.0
+        return max(p.polygon.bounds[3] for p in last) + self.sheet.margin
+
+    @property
     def used_area(self) -> float:
+        """Luas terpakai (Pers. 2.1). Metrik "kotak": persegi panjang L_used x H_used
+        dari sudut lembar; sisa di ujung dan di samping dianggap dapat disimpan.
+        Metrik "lebar_penuh": L_used x lebar lembar (sisa samping dianggap limbah)."""
         s = self.sheet
         lu = min(self.used_length, s.width)
         if s.width - lu < s.min_offcut:  # sisa terlalu kecil untuk dipakai lagi
+            lu = s.width
+        hu = s.height
+        if getattr(s, "area_metric", "kotak") == "kotak":
+            hu = min(self.used_height, s.height)
+            if s.height - hu < s.min_offcut:
+                hu = s.height
+        return (self.n_sheets - 1) * s.area + hu * lu
+
+    @property
+    def full_width_area(self) -> float:
+        s = self.sheet
+        lu = min(self.used_length, s.width)
+        if s.width - lu < s.min_offcut:
             lu = s.width
         return (self.n_sheets - 1) * s.area + s.height * lu
 
