@@ -33,6 +33,9 @@ DEFAULT_NESTING = {
     "inti_prosesor": 0,  # 0 = semua inti
     "jumlah_alternatif": 10,
     "lembar_maks": 50,
+    "metode": "sparrow",  # "sparrow" (state of the art, Gardeyn et al. 2025) atau "blf_ga"
+    "sparrow_jalan": 6,  # jumlah run sparrow (seed berbeda) = jumlah alternatif
+    "sparrow_waktu_s": 60,  # waktu per run sparrow
 }
 
 
@@ -74,7 +77,8 @@ def run(cfg: dict, log=None, progress=None) -> dict:
     mat = load_material(cfg["profil"]["material"])
     mch = load_machine(cfg["profil"]["mesin"])
     eco = load_economic(cfg["profil"]["ekonomi"])
-    sheet = Sheet(mat.panjang_lembar_mm, mat.lebar_lembar_mm, mat.margin_tepi_mm, mat.sisa_minimum_terpakai_mm)
+    sheet = Sheet(mat.panjang_lembar_mm, mat.lebar_lembar_mm, mat.margin_tepi_mm, mat.sisa_minimum_terpakai_mm,
+                  getattr(mat, "metrik_area", "kotak"))
 
     # ---------------- Lapisan 1: Bangkitkan ----------------
     parts = []
@@ -87,11 +91,21 @@ def run(cfg: dict, log=None, progress=None) -> dict:
     n_inst = sum(p.quantity for p in parts)
     _log(f"Komponen: {len(parts)} jenis, {n_inst} buah; lembar {sheet.width:.0f} × {sheet.height:.0f} mm", log)
 
-    nester = Nester(parts, sheet, ns["spasi_mm"], ns["rotasi"], ns["lembar_maks"])
-    workers = int(ns["inti_prosesor"]) or (os.cpu_count() or 1)
-    archive = nester.evolve(ns["populasi"], ns["generasi"], ns["mutasi"], ns["seed"],
-                            progress=progress, workers=workers if n_inst >= 20 else 1,
-                            time_limit=ns["batas_waktu_s"])
+    archive = []
+    if ns.get("metode", "sparrow") == "sparrow":
+        from . import sparrow_gen
+        if sparrow_gen.available():
+            _log(f"Lapisan 1: sparrow, {ns['sparrow_jalan']} run x {ns['sparrow_waktu_s']} s", log)
+            archive = sparrow_gen.generate(parts, sheet, ns["spasi_mm"], ns["rotasi"], int(ns["sparrow_jalan"]),
+                                           int(ns["sparrow_waktu_s"]), int(ns["seed"]), progress=progress, log=log)
+        else:
+            _log("Paket spyrrow tidak tersedia; memakai BLF + algoritma genetika.", log)
+    if not archive:
+        nester = Nester(parts, sheet, ns["spasi_mm"], ns["rotasi"], ns["lembar_maks"])
+        workers = int(ns["inti_prosesor"]) or (os.cpu_count() or 1)
+        archive = nester.evolve(ns["populasi"], ns["generasi"], ns["mutasi"], ns["seed"],
+                                progress=progress, workers=workers if n_inst >= 20 else 1,
+                                time_limit=ns["batas_waktu_s"])
     alts = select_alternatives(archive, int(ns["jumlah_alternatif"]))
     _log(f"Nesting: {len(archive)} tata letak unik dievaluasi, {len(alts)} alternatif dipilih", log)
     if any(a.unplaced for a in alts):
