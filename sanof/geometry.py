@@ -51,6 +51,7 @@ class Sheet:
     height: float  # lebar lembar pada sumbu y (mm)
     margin: float = 5.0  # jarak bebas dari tepi lembar (mm)
     min_offcut: float = 0.0  # sisa lembar lebih pendek dari ini dianggap limbah (mm)
+    area_metric: str = "kotak"  # "kotak" = kotak pembatas (sisa ujung + sisa samping disimpan); "lebar_penuh" = L x lebar lembar
 
     @property
     def area(self) -> float:
