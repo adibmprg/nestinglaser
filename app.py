@@ -100,7 +100,11 @@ with tab_run:
     up = st.file_uploader("Unggah desain (SVG atau DXF, satuan mm)", type=["svg", "dxf"],
                           accept_multiple_files=True,
                           help="Teks harus sudah dikonversi menjadi kurva. Kontur di dalam kontur lain dibaca sebagai lubang.")
-    use_demo = st.checkbox("Pakai contoh produk (gantungan kunci, medali, papan nomor, plakat)", value=not up)
+    use_demo = st.checkbox("Pakai contoh desain", value=not up)
+    demo_set = st.radio("Set contoh", ["Produk umum (gantungan kunci, medali, papan nomor, plakat)",
+                                       "Ganci Aiya: pesanan UMKM 200 buah"],
+                        horizontal=True, label_visibility="collapsed") if use_demo else ""
+    aiya = demo_set.startswith("Ganci")
     work = Path(st.session_state.setdefault("work", tempfile.mkdtemp(prefix="sanof_")))
     files = []
     if up:
@@ -111,17 +115,23 @@ with tab_run:
             files.append(p)
     big = material["panjang_lembar_mm"] >= 1000
     if use_demo:
-        files += sorted((CONTOH / ("ukuran_asli" if big else "ukuran_a4")).glob("*.svg"))
+        sub = "ganci_aiya" if aiya else ("ukuran_asli" if big else "ukuran_a4")
+        files += sorted((CONTOH / sub).glob("*.svg"))
+        if aiya and material["panjang_lembar_mm"] < 2000:
+            st.info("Pesanan ini dipotong pada lembar 1220 × 2440 mm. Pilih material **akrilik 2mm 1220x2440**, "
+                    "mesin **co2 umkm ganci**, ekonomi **ekonomi umkm**, dan mode **Cepat** di panel kiri.")
 
     tab = pd.DataFrame({"berkas": [], "jumlah": []})
     if files:
         default_q = {"gantungan_kunci": 60, "medali": 30, "papan_nomor_rumah": 10, "plakat": 4} if big \
             else {"gantungan_kunci": 6, "medali": 4, "papan_nomor_rumah": 1, "plakat": 0}
+        if aiya:
+            default_q = {"kanguru": 80, "komodo": 80, "koala": 20, "kanguru_komodo": 20}
         tab = pd.DataFrame({"berkas": [p.name for p in files],
                             "jumlah": [default_q.get(p.stem, 1) for p in files]})
         tab = st.data_editor(tab, disabled=["berkas"], hide_index=True, width="stretch",
                              column_config={"jumlah": st.column_config.NumberColumn(min_value=0, step=1)},
-                             key=f"qty_{big}_{len(files)}")
+                             key=f"qty_{big}_{aiya}_{len(files)}")
     else:
         st.info("Unggah desain atau centang contoh produk untuk mulai.")
 
@@ -133,7 +143,7 @@ with tab_run:
     qty = [int(q) if pd.notna(q) else 0 for q in tab["jumlah"]]
     n_parts = sum(qty)
     if files:
-        est = "beberapa detik" if n_parts <= 30 else f"hingga ±{ns['batas_waktu_s'] + 15} detik"
+        est = "beberapa detik" if n_parts <= 30 else f"hingga ±{ns['batas_waktu_s'] + 0.4 * n_parts:.0f} detik"
         st.caption(f"{n_parts} komponen pada lembar {material['panjang_lembar_mm']:.0f} × "
                    f"{material['lebar_lembar_mm']:.0f} mm · mode {mode} · perkiraan waktu {est}")
         if n_parts > 60 and mode != "Cepat":
