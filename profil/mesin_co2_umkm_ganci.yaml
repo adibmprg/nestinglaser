@@ -1,0 +1,13 @@
+# Laser CO2 UMKM (pesanan ganci Aiya, akrilik 2 mm, lembar 1220 x 2440 mm)
+# Dikalibrasi dari data daya per detik (laser, chiller, blower, pompa udara) — lihat kalibrasi.py
+nama: Laser CO2 UMKM (kalibrasi pesanan ganci Aiya)
+p_idle_w: 60.1        # laser siaga (standby); t_overhead = 0 sehingga tidak dipakai dalam job
+p_cut_w: 366.9        # mesin laser saat memotong (rerata 2164 detik)
+p_travel_w: 78.2      # mesin laser saat berpindah (rerata 51 detik)
+p_aux_w: 1005.1       # chiller rerata siklus 310,0 + blower 640,1 + pompa udara 55,0 (menyala sepanjang job)
+v_cut_mm_s: 21.06     # kecepatan potong efektif (13 blok baris, tau_p tetap 0,3 s)
+v_travel_mm_s: 202.6  # kecepatan perpindahan efektif (12 perpindahan antarbaris)
+t_pierce_s: 0.3
+t_overhead_s: 0       # standby & loading (600 s, 0,0815 kWh) dilaporkan terpisah sebagai energi tetap per lembar
+titik_asal_x_mm: 0
+titik_asal_y_mm: 0
