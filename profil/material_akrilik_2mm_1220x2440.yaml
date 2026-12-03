@@ -1,0 +1,9 @@
+nama: Akrilik cast 2 mm 1220x2440
+panjang_lembar_mm: 2440
+lebar_lembar_mm: 1220
+tebal_mm: 2
+massa_jenis_g_cm3: 1.19
+harga_per_lembar_rp: 600000   # ASUMSI: konfirmasi harga beli UMKM
+faktor_emisi_kgco2e_per_kg: 5.29   # PMMA cast (ÖKOBAUDAT), sama dengan artikel JIEM
+margin_tepi_mm: 10
+sisa_minimum_terpakai_mm: 0
