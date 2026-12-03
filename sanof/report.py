@@ -29,8 +29,13 @@ def plot_layout(layout: Layout, plan: CutPlan | None, path: Path, parts_names: l
         ax.add_patch(Rectangle((0, 0), s.width, s.height, fc="#fafafa", ec="#333", lw=1))
         if si == n - 1:
             lu = layout.used_length
-            ax.axvline(lu, color="#c0392b", ls="--", lw=1)
-            ax.text(lu, s.height * 1.01, f" L_used = {lu:.0f} mm", color="#c0392b", fontsize=8, va="bottom")
+            if getattr(s, "area_metric", "kotak") == "kotak":
+                hu = min(layout.used_height, s.height)
+                ax.add_patch(Rectangle((0, 0), lu, hu, fc="none", ec="#c0392b", ls="--", lw=1))
+                ax.text(lu, hu, f" {lu:.0f} x {hu:.0f} mm", color="#c0392b", fontsize=8, va="bottom")
+            else:
+                ax.axvline(lu, color="#c0392b", ls="--", lw=1)
+                ax.text(lu, s.height * 1.01, f" L_used = {lu:.0f} mm", color="#c0392b", fontsize=8, va="bottom")
         for p in layout.placements:
             if p.sheet != si:
                 continue
