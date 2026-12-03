@@ -58,11 +58,18 @@ def test_nesting_no_overlap_and_inside_sheet():
 
 def test_used_area_and_offcut_rule():
     parts = [Part("a", normalize(box(0, 0, 100, 200)), 1)]
-    lay = Nester(parts, Sheet(297, 210, 5), 2).place([0], [0])
+    lay = Nester(parts, Sheet(297, 210, 5, area_metric="lebar_penuh"), 2).place([0], [0])
     assert lay.used_length == pytest.approx(110)
     assert lay.used_area == pytest.approx(110 * 210)
-    lay.sheet = Sheet(297, 210, 5, min_offcut=200)  # sisa 187 mm < 200 mm -> seluruh lembar
+    lay.sheet = Sheet(297, 210, 5, min_offcut=200, area_metric="lebar_penuh")  # sisa 187 mm < 200 mm
     assert lay.used_area == pytest.approx(297 * 210)
+
+
+def test_bounding_box_area():
+    parts = [Part("a", normalize(box(0, 0, 100, 50)), 1)]
+    lay = Nester(parts, Sheet(297, 210, 5), 2).place([0], [0])
+    assert lay.used_area == pytest.approx(110 * 60)  # kotak pembatas termasuk margin
+    assert lay.full_width_area == pytest.approx(110 * 210)
 
 
 def test_sequence_holes_first_and_lengths():
@@ -136,3 +143,16 @@ def test_calibration_recovers_parameters():
     assert res["t_pierce_s"] == pytest.approx(0.4, rel=1e-6)
     assert res["t_overhead_s"] == pytest.approx(12, rel=1e-6)
     assert mape([100, 200], [110, 180]) == pytest.approx(10)
+
+
+def test_sparrow_generator_small():
+    from sanof import sparrow_gen
+    if not sparrow_gen.available():
+        pytest.skip("spyrrow tidak terpasang")
+    parts = [Part("a", normalize(box(0, 0, 40, 20)), 6)]
+    lays = sparrow_gen.generate(parts, Sheet(297, 210, 5), 2.0, [0, 90], n_runs=1, time_per_run=2)
+    assert lays and len(lays[0].placements) == 6
+    polys = [p.polygon for p in lays[0].placements]
+    for i in range(len(polys)):
+        for j in range(i + 1, len(polys)):
+            assert polys[i].distance(polys[j]) >= 2 - 0.05
